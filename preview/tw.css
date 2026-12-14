@@ -1,0 +1,2 @@
+/* Tailwind v4 的入口：只做 @import，不写任何自定义重置 */
+@import 'tailwindcss';

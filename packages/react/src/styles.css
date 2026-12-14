@@ -1,0 +1,7 @@
+/* @lens/react 的样式入口。
+ *
+ * 和 @lens/css 一样，这里不定义任何控件样式 —— 全部来自 @lens/core。
+ * 保证 React 版和原生版视觉完全一致：它们读的是同一份 CSS。
+ */
+@import '@lens/core/tokens.css';
+@import '@lens/core/components.css';

@@ -1,0 +1,15 @@
+{
+  "name": "@lens/css",
+  "version": "0.1.0",
+  "description": "Lens 的零框架入口：把 data-lens-* 属性翻译成 @lens/core 的控件。样式和行为都来自 core。",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./lens.css": "./src/lens.css"
+  },
+  "dependencies": {
+    "@lens/core": "workspace:*"
+  },
+  "license": "MIT"
+}

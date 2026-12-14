@@ -1,0 +1,30 @@
+{
+  "name": "lens-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Lens 玻璃设计系统 —— 单一源，双产物（原生 CSS+JS / React）",
+  "scripts": {
+    "dev": "vite --config preview/vite.config.js",
+    "build": "node scripts/build-css.mjs && node scripts/build-react.mjs",
+    "build:css": "node scripts/build-css.mjs",
+    "build:react": "node scripts/build-react.mjs",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@lens/core": "workspace:*",
+    "@lens/css": "workspace:*",
+    "@lens/react": "workspace:*"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "^0.25.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^6.0.7"
+  }
+}

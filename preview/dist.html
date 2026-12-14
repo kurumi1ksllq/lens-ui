@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lens UI · dist 产物（真产物，不经打包）</title>
+<!-- M-11 / M-13：这一页**不经过任何打包器**，只用 dist/ 里的真实产物：
+     一个 <link> + 一个 import()，和第三方消费者拿到 dist 后的用法一模一样。
+     左栏的样式来自 dist/css/lens.css，脚本来自 dist/css/lens.js。 -->
+<link rel="stylesheet" href="../dist/css/lens.css">
+<style>
+  body { margin: 0; padding: 28px; background: #f5f7f5; color: #243936; font: 15px/1.6 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .lead { color: #556b68; margin: 0 0 20px; }
+  .pane { background: #fff; border: 1px solid #e2e8e4; border-radius: 14px; padding: 12px; }
+  .log { margin-top: 16px; font: 12px/1.7 ui-monospace, Consolas, monospace; background: #fff; border: 1px solid #e2e8e4; border-radius: 10px; padding: 10px 12px; height: 96px; overflow: auto; }
+  code { font: 12px ui-monospace, Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>dist 产物 · 真产物验证</h1>
+<p class="lead">
+  只用 <code>dist/css/lens.css</code> + <code>dist/css/lens.js</code>（自包含 bundle，不引 node_modules）。
+  与 <code>src</code> 版并排对比请开 <a href="./index.html">src 对比页</a>；独立静态打开请用 <code>dist/css/demo.html</code>。
+</p>
+
+<div class="pane">
+  <div class="lg-stage" data-lens-stage data-scene="aurora" style="padding:24px;min-height:320px">
+    <div style="display:grid;gap:16px;justify-items:start">
+      <button data-lens="button" data-label="保存">保存</button>
+      <button data-lens="switch" data-label="专注模式" data-checked="false"></button>
+      <label data-lens="slider" data-label="亮度" data-min="0" data-max="100" data-step="1" data-value="70"></label>
+      <div data-lens="xy-slider" data-label="滤镜" data-x="40" data-y="-30"></div>
+      <div data-lens="progress" data-label="进度" data-value="38"></div>
+    </div>
+  </div>
+</div>
+
+<h2 style="font-size: 11px; letter-spacing:.12em; text-transform: uppercase; color:#93a09a; margin:22px 0 8px;">产物自检</h2>
+<div class="log" id="log"></div>
+
+<script type="module">
+  import {mount} from '../dist/css/lens.js';
+
+  const log = document.getElementById('log');
+  const line = (text) => {
+    log.textContent = text + '\n' + log.textContent;
+  };
+
+  const app = mount(document);
+  window.__distApp = app;
+
+  const stage = document.querySelector('[data-lens-stage]');
+  const btn = stage.querySelector('.lg-button');
+  const sw = stage.querySelector('[data-lg-component=switch]');
+  line(`mounted  ${{ button: !!btn, switch: !!sw, slider: !!stage.querySelector('.lg-slider'), xy: !!stage.querySelector('.lg-xy-slider'), progress: !!stage.querySelector('.lg-progress') }}`);
+  line(`style    button height=${btn ? getComputedStyle(btn).height : '-'} radius=${btn ? getComputedStyle(btn).borderRadius : '-'}`);
+  line(`wiring   [data-jelly]=${stage.querySelectorAll('[data-jelly]').length} gpu=${stage.querySelector('canvas')?.dataset.gpuState ?? '-'}`);
+  line(`xy       ${stage.querySelector('.lg-xy-readout')?.value ?? '-'}`);
+
+  document.addEventListener('lens:change', (event) => {
+    line(`[event] ${event.type} → ${JSON.stringify(event.detail)}`);
+  });
+  sw?.addEventListener('click', () => line(`switch   aria-checked=${sw.getAttribute('aria-checked')}`));
+  window.addEventListener('pagehide', () => app.destroy());
+</script>
+</body>
+</html>

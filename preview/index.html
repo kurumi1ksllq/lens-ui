@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lens UI · 双产物对比</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px;
+        background: #f5f7f5;
+        color: #243936;
+        font: 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+      .lead { color: #556b68; margin: 0 0 24px; }
+      .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+      .col > h2 {
+        font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+        color: #93a09a; margin: 0 0 10px; font-weight: 600;
+      }
+      .pane {
+        background: #fff; border: 1px solid #e2e8e4; border-radius: 14px;
+        padding: 10px; min-height: 420px;
+      }
+      .log {
+        font: 12px/1.7 ui-monospace, Consolas, monospace;
+        background: #fff; border: 1px solid #e2e8e4; border-radius: 10px;
+        padding: 10px 12px; margin-top: 16px; height: 110px; overflow: auto; color: #4a5a53;
+      }
+      @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <h1>Lens UI · 双产物对比</h1>
+    <p class="lead">
+      左边是 <code>@lens/css</code>（data-* 属性），右边是 <code>@lens/react</code>（组件）。
+      两边读同一份 <code>@lens/core</code> 的样式、行为与 WebGL，效果必须完全一致。
+    </p>
+
+    <div class="cols">
+      <div class="col">
+        <h2>@lens/css —— 原生 data-* 版</h2>
+        <div class="pane" id="css-root">
+          <div class="lg-stage" data-lens-stage data-scene="aurora" style="padding: 24px; min-height: 380px;">
+            <div style="display: grid; gap: 18px; justify-items: start;">
+              <button data-lens="button" data-label="保存">保存</button>
+
+              <button data-lens="switch" data-label="专注模式" data-checked="false"></button>
+
+              <div data-lens="choices" data-label="场景" data-value="day" data-selection-color="green">
+                <span data-option data-value="day" data-label="白天"></span>
+                <span data-option data-value="night" data-label="夜晚"></span>
+                <span data-option data-value="dawn" data-label="清晨"></span>
+              </div>
+
+              <label data-lens="slider" data-label="亮度" data-min="0" data-max="100" data-step="1" data-value="70"></label>
+
+              <div data-lens="stepper" data-label="时长" data-min="5" data-max="60" data-step="5" data-value="25" data-unit="min"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <h2>@lens/react —— 组件版</h2>
+        <div class="pane" id="react-root"></div>
+      </div>
+    </div>
+
+    <h2 style="font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #93a09a; margin: 22px 0 8px; font-weight: 600;">回调</h2>
+    <div class="log" id="log"></div>
+
+    <script type="module" src="./css-demo.js"></script>
+    <script type="module" src="./react-demo.jsx"></script>
+  </body>
+</html>

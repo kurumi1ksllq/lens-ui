@@ -1,0 +1,19 @@
+/* @lens/css 的样式入口。
+ *
+ * 这里**不定义任何控件样式** —— 全部来自 @lens/core。
+ * 这个文件只把 core 的两份 CSS 汇总成一个入口，方便宿主一句 import。
+ *
+ * ⚠️ 只在打包器里可用（L-12）：下面是**裸 @import**，浏览器原生 ESM/CSS
+ * 不解析这种不带 url() 的写法，也不解析 `@lens/core` 这个包名。
+ *
+ *   ✓ Vite / Webpack / esbuild / Rollup（有 node_modules 解析）→ import 这个文件
+ *   ✗ 直接把 <link rel="stylesheet" href="packages/css/src/lens.css"> 挂到浏览器 → 无效
+ *
+ * 纯浏览器/静态托管请用构建产物 `dist/css/lens.css`（自包含、已内联 core 样式）。
+ *
+ * 如果宿主用打包工具，也可以直接：
+ *   import '@lens/core/tokens.css';
+ *   import '@lens/core/components.css';
+ */
+@import '@lens/core/tokens.css';
+@import '@lens/core/components.css';

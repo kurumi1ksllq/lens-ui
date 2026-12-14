@@ -1,0 +1,38 @@
+{
+  "name": "@lens/core",
+  "version": "1.1.0-showcase.1",
+  "description": "Lens 玻璃材质、弹性交互、语义控件的运行时。零框架依赖，自带 WebGL 折射。",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./tokens": "./tokens.js",
+    "./tokens.css": "./tokens.css",
+    "./components.css": "./components.css",
+    "./catalog.css": "./catalog.css",
+    "./showcase.js": "./showcase.js",
+    "./showcase-charts.js": "./showcase-charts.js",
+    "./showcase.css": "./showcase.css",
+    "./showcase-records.css": "./showcase-records.css",
+    "./optical-demo.js": "./optical-demo.js",
+    "./optical-demo.css": "./optical-demo.css",
+    "./card-list": "./card-list.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "*.js",
+    "*.css",
+    "*.d.ts",
+    "tokens.json",
+    "internal",
+    "examples"
+  ],
+  "license": "MIT"
+}

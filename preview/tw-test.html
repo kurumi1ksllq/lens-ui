@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lens × Tailwind 共存测试</title>
+  </head>
+  <body class="m-0 bg-slate-50 p-8 text-slate-800">
+    <h1 class="mb-2 text-xl font-semibold">Lens × Tailwind 共存测试</h1>
+    <p class="mb-6 text-sm text-slate-500">左侧 Tailwind 工具类，右侧 Lens 控件，同一页面。</p>
+
+    <div class="grid grid-cols-2 gap-6">
+      <!-- 纯 Tailwind 区域：验证 Tailwind 没被 Lens 影响 -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4">
+        <p class="text-xs uppercase tracking-widest text-slate-400 mb-2">纯 Tailwind</p>
+        <button class="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">Tailwind 按钮</button>
+        <div class="mt-3 flex gap-2">
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs text-emerald-800">胶囊</span>
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-xs text-amber-800">胶囊</span>
+        </div>
+      </div>
+
+      <!-- Lens 区域：验证 Lens 没被 Tailwind 的 preflight 影响 -->
+      <div class="rounded-xl border border-slate-200 bg-white p-4" id="lens-root">
+        <p class="text-xs uppercase tracking-widest text-slate-400 mb-2">Lens 控件</p>
+        <div class="lg-stage" data-lens-stage data-scene="aurora" style="padding:20px;min-height:260px">
+          <div style="display:grid;gap:14px;justify-items:start">
+            <button data-lens="button" data-label="保存">保存</button>
+            <button data-lens="switch" data-label="专注" data-checked="false"></button>
+            <label data-lens="slider" data-label="亮度" data-value="70"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import './tw.css';
+      import '@lens/core/tokens.css';
+      import '@lens/core/components.css';
+      import {mount} from '@lens/css';
+      mount(document);
+    </script>
+  </body>
+</html>
