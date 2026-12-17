@@ -163,6 +163,32 @@ function Panel() {
 
 `children` 会自动推导成 `label`，不用重复写。
 
+### 从仓库直接用（未发布 npm）
+
+两套产物都已提交在仓库的 `dist/` 里（clone 下来就有，不需要先 `pnpm build`），不发 npm，直接按本地路径安装：
+
+```bash
+# 纯 CSS+JS（自包含，零依赖）
+pnpm add file:<repo>/dist/css
+
+# React（core 已内联，peer 只要 react / react-dom）
+pnpm add file:<repo>/dist/react react react-dom
+```
+
+装完按包名引用；样式用各自产物自带的 CSS（`@lens/react/styles.css` / `@lens/css/lens.css`），不要去 import 装不到的 `@lens/core/tokens.css`：
+
+```js
+// 原生
+import '@lens/css/lens.css';
+import {mount} from '@lens/css';
+
+// React
+import '@lens/react/styles.css';
+import {LensStage, LensButton} from '@lens/react';
+```
+
+不装包也可以把 `dist/css/` 整个目录拷走：`lens.css` + `lens.js` 自包含、无依赖。
+
 ### 两个入口一起用（以及 SSR）
 
 **样式二选一**：`dist/css/lens.css` 与 `dist/react/styles.css` 是**同一份 core 样式**，两者只差各自的两行生成器注释头（去掉注释头后逐字节相同）。同时用原生 + React 两个入口时各引一份，就是两份约 23 KB 的样式（≈ 46 KB）。选一个入口引样式即可。
@@ -173,7 +199,12 @@ function Panel() {
 - 可以安全地做 SSR（import / render 不碰 `window`，布局 effect 在服务端退化成 `useEffect`，不会有 `useLayoutEffect does nothing on the server` 警告）；
 - 但**服务端 HTML 里没有可用标记**：首屏/爬虫/无 JS 环境看到的是空白。需要 SEO 或首屏可见，请在宿主侧自己输出占位文本，或只用 `@lens/css` 的静态 HTML。
 
-**`dist/` 有包清单，但还不能直接装**：`pnpm build` 会在 `dist/css` 与 `dist/react` 里各写一份指向产物的 `package.json`（`exports` 映射到 `lens.js`/`lens.css`、`index.js`/`styles.css`，React 侧带 `peerDependencies` 与 `@lens/core` 依赖）。`pnpm pack dist/react` 打得出来，**但装不上** —— 它依赖 `@lens/core@^1.1.0-showcase.1`，而 `@lens/core` 是本仓库的本地 fork，没有发布到任何 registry。要么先把 core 发出去，要么去掉 `external` 把 core 打进 React 产物。
+**两套产物都在仓库里、直接可用**：`pnpm build` 会在 `dist/css` 与 `dist/react` 里各写一份指向产物的 `package.json`（`exports` 映射到 `lens.js`/`lens.css`、`index.js`/`styles.css`），且 `dist/` 已入库（不再 gitignore），不发 npm：
+
+- 纯 CSS+JS：`dist/css/lens.css` + `dist/css/lens.js`，自包含、无依赖；可整目录拷走，或 `pnpm add file:<repo>/dist/css`。
+- React：`dist/react/index.js` + `dist/react/styles.css`，core 已内联进 `index.js`，peer 只要 `react` / `react-dom`；`pnpm add file:<repo>/dist/react`。
+
+CI 在 `pnpm run build` 后跑 `git diff --exit-code -- dist` / `git status --porcelain dist`，产物与源码不一致就红 —— 改了源码记得重新 `pnpm build` 并提交 `dist/`。
 
 **看真产物**：`preview/dist.html` 只用 `dist/css/lens.css` + `dist/css/lens.js`（不经打包器），页面里有挂载/样式/接线/初始值的自检日志。它需要**以仓库根为根**的静态服务器（任何静态服务器都行，例如 `pnpm dlx serve .` 后开 `/preview/dist.html`）；Vite 的 dev server 根是 `preview/`，所以那个入口不适用（`pnpm dev` 用来看 src 对比页 `/index.html`）。
 
@@ -418,7 +449,7 @@ core 的 `createComponent(name, props)` **只在构造时读一次 props**，之
 4. **零外部请求，断网可用。** 页面只请求 `demo.html` / `lens.css` / `lens.js`（以及 `demo.js` / `demo.css`）；没有 CDN、字体、图片外链，断网加载结果与联网一致。
 5. **一页最多 6 个舞台有玻璃效果**（同源 iframe 共享预算），超出部分 `idle` 降级（无 WebGL 玻璃、功能不变）。监听 `onBudget('denied')` 或 `onFallback`（`error.code === 'LENS_GPU_BUDGET'`）可感知；多窗口（多个 `BrowserWindow`）各算各的 6 个。
 6. **`--no-sandbox` 不要加进生产构建。** 那是本机环境的绕行（`ELECTRON_RUN_AS_NODE=1` 被 shell 继承、默认 profile 目录不可写）；`webPreferences` 保持 `sandbox: true` / `contextIsolation: true` / `nodeIntegration: false` 即可。
-7. **React 版必须由宿主打包，不能像 css 版那样直接 `<script>` 引入。** `dist/react/index.js` 把 `react` / `react-dom` / `@lens/core` 留成 external（bare import），在 `file://` 下直接 import 会得到 `Failed to resolve module specifier "react"`。用 Vite/esbuild 把宿主入口连同 React 打成**一个** ESM 文件（实测约 1.1 MB）即可在 `file://` 下直接跑。
+7. **React 版必须由宿主打包，不能像 css 版那样直接 `<script>` 引入。** `dist/react/index.js` 把 `react` / `react-dom` 留成 external（bare import；core 已内联），在 `file://` 下直接 import 会得到 `Failed to resolve module specifier "react"`。用 Vite/esbuild 把宿主入口连同 React 打成**一个** ESM 文件（实测约 1.1 MB）即可在 `file://` 下直接跑。
 
 ---
 
@@ -526,7 +557,7 @@ lens-ui/
 │  ├─ lib/gate.mjs               ← 21 条 CSS 纪律规则的规则引擎（规则本体）
 │  ├─ gate.test.mjs              ← 21 条规则在仓库上的现行结果（已知缺陷基线）
 │  └─ gate.selftest.test.mjs     ← 每条规则的反例注入自测
-└─ dist/                         ← 构建产物（css/{lens.js,lens.css,demo.html,demo.js,demo.css,package.json}、react/{index.js,styles.css,package.json}）
+└─ dist/                         ← 构建产物，已入库、勿手改（css/{lens.js,lens.css,demo.html,demo.js,demo.css,package.json}、react/{index.js,styles.css,package.json}）
 ```
 
 > `.tmp/` 与 `node_modules/` 不在树里。
