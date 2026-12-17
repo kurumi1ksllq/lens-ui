@@ -1,10 +1,9 @@
 /**
  * 给 `dist/` 写 package.json。
  *
- * 之前 dist 里只有散文件（demo.html / lens.css / lens.js / index.js / styles.css），
- * 想当第三方包用必须先手写包装：没有 exports、没有 peerDependencies，
- * `@lens/core` 还是 external bare import。这里按源码包的 manifest 生成一份
- * 指向**产物**的清单，`pnpm pack dist/react` 就能直接发布。
+ * 按源码包的 manifest 生成一份指向**产物**的清单：两套产物都自包含
+ * （core 已内联），`pnpm add file:<repo>/dist/react` / `file:<repo>/dist/css`
+ * 就能直接装，不需要任何未发布的 registry 包。
  */
 import {readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -13,19 +12,12 @@ async function readSource(root, dir) {
   return JSON.parse(await readFile(resolve(root, `packages/${dir}/package.json`), 'utf8'));
 }
 
-/** `workspace:*` 只对 pnpm workspace 有效；对外 manifest 要写成真实版本范围。 */
-async function coreRange(root) {
-  const {version} = await readSource(root, 'core');
-  return `^${version}`;
-}
-
 /**
  * @param {string} root 仓库根
  * @param {'css'|'react'} which
  */
 export async function writeDistManifest(root, which) {
   const source = await readSource(root, which);
-  const core = await coreRange(root);
   const base = {
     name: source.name,
     version: source.version,
@@ -58,9 +50,8 @@ export async function writeDistManifest(root, which) {
           },
           sideEffects: ['*.css'],
           files: ['index.js', 'styles.css'],
-          // core 在产物里是 external bare import，宿主必须自己装。
-          // 不能写 `workspace:*` —— 那是 pnpm 内部协议，npm 消费者解析不了。
-          dependencies: {'@lens/core': core},
+          // core 已内联进 index.js（不发 npm，宿主拿不到 @lens/core），
+          // 只剩 React 作为 peer 由宿主提供。
           peerDependencies: source.peerDependencies,
         };
 

@@ -1,0 +1,4 @@
+/* 由 scripts/build-css.mjs 生成 —— demo 页自身的版式，不是控件样式（控件样式全在 lens.css）。 */
+body{margin:0;padding:24px;background:#f5f7f5;font-family:system-ui}
+.demo-stage{padding:24px;min-height:320px}
+.demo-controls{display:grid;gap:16px;justify-items:start}

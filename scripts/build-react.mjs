@@ -1,8 +1,9 @@
 /**
  * 构建 @lens/react 产物。
  *
- * React 层只包含「生命周期 + props 映射」，core 作为 external，
- * 由宿主从 @lens/core 装（避免同一份 WebGL 渲染器被打包两次）。
+ * React 层只包含「生命周期 + props 映射」，core 内联进产物：
+ * 本仓库不发 npm，宿主拿不到 @lens/core；dist/css 本来就是自包含的，
+ * 两边口径一致 —— clone 下来就能用。
  */
 import {build} from 'esbuild';
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
@@ -27,8 +28,9 @@ await build({
   minify: false,
   legalComments: 'none',
   jsx: 'automatic',
-  // React 与 core 都不内联：宿主自己装，保证单实例
-  external: ['react', 'react-dom', 'react/jsx-runtime', '@lens/core'],
+  // React 保持 external（宿主提供，保证单实例）；core 内联进产物：
+  // 不发 npm，宿主拿不到 @lens/core；dist/css 本来就是自包含的，两边口径一致。
+  external: ['react', 'react-dom', 'react/jsx-runtime'],
   alias: {'@lens/react': resolve(root, 'packages/react/src')},
   loader: {'.js': 'jsx'},
   // esbuild 会把模块路径写进产物注释（minify:false 才有），而路径是相对 **cwd** 的：
@@ -52,7 +54,7 @@ await writeFile(resolve(out, 'styles.css'), css);
 console.log(`✓ dist/react/styles.css  ${(css.length / 1024).toFixed(1)} KB`);
 
 const js = await readFile(resolve(out, 'index.js'), 'utf8');
-console.log(`\n@lens/react 产物 ${(js.length / 1024).toFixed(1)} KB（不含 React 与 core）`);
+console.log(`\n@lens/react 产物 ${(js.length / 1024).toFixed(1)} KB（core 已内联，不含 React）`);
 
 // dist 也要能当包用：写一份指向产物的 package.json
 const manifest = await writeDistManifest(root, 'react');

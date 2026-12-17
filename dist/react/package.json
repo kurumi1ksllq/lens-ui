@@ -1,0 +1,24 @@
+{
+  "name": "@lens/react",
+  "version": "0.1.0",
+  "description": "Lens 的 React 适配层。只做生命周期与 props 映射，样式/行为/WebGL 全部来自 @lens/core。",
+  "type": "module",
+  "license": "MIT",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./styles.css": "./styles.css",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "index.js",
+    "styles.css"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

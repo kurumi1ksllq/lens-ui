@@ -32,6 +32,15 @@ jobs:
       - name: Build（单一源校验闸门）
         run: pnpm run build
 
+      - name: dist 新鲜度守卫（构建后 dist 不得有未提交差异）
+        run: |
+          git diff --exit-code -- dist
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            echo "::error::dist 与源码不一致：请本地跑 pnpm run build 并提交 dist/"
+            git status --porcelain -- dist
+            exit 1
+          fi
+
       - name: Test（90 例 + 21 条 CSS 纪律规则）
         shell: bash
         run: |
