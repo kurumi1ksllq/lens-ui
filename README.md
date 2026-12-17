@@ -550,3 +550,9 @@ lens-ui/
 | `showcase-records.css` | `--lg-motion-spring` → `--lg-ease-spring`（前者不存在） |
 
 同步上游时需要保留这些改动，否则 `pnpm test` 会失败（具名导出、单一源、焦点环不变量）。
+
+---
+
+## 许可
+
+MIT。见 [`LICENSE`](LICENSE)。
