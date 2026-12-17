@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@11.7.0",
   "description": "Lens 玻璃设计系统 —— 单一源，双产物（原生 CSS+JS / React）",
   "scripts": {
     "dev": "vite --config preview/vite.config.js",

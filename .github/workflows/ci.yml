@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build（单一源校验闸门）
+        run: pnpm run build
+
+      - name: Test（90 例 + 21 条 CSS 纪律规则）
+        shell: bash
+        run: |
+          set -euo pipefail
+          out=$(pnpm test 2>&1)
+          echo "$out"
+          # node --test 在 0 个匹配文件时也 exit 0 —— 防假绿：至少一个通过用例
+          if ! grep -qE "pass [1-9][0-9]*" <<<"$out"; then
+            echo "::error::测试 0 通过，疑似假绿（文件被删或 glob 失效）"
+            exit 1
+          fi
+          echo "GUARD-OK: 至少一个用例通过"
